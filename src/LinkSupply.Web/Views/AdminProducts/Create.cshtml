@@ -1,0 +1,11 @@
+@model LinkSupply.Web.Models.Admin.ProductAdminViewModel
+@using LinkSupply.Domain.Enums
+
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<h1>Add Product</h1>
+<p class="text-muted">Enter the product information below.</p>
+
+<partial name="_ProductForm" model="Model" />

@@ -1,0 +1,74 @@
+@model LinkSupply.Web.Models.Catalogue.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <p>
+        <a asp-controller="Products" asp-action="Index">
+            &larr; Back to products
+        </a>
+    </p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl"
+                     alt="@Model.Name"
+                     class="img-fluid rounded border p-3"
+                     style="max-height:450px; width:100%; object-fit:contain;" />
+            }
+            else
+            {
+                <div class="bg-light rounded border d-flex align-items-center justify-content-center"
+                     style="height:350px;">
+                    <span class="text-muted">Product image coming soon</span>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">@Model.CategoryName</small>
+
+            <h1 class="fw-bold mt-2">@Model.Name</h1>
+
+            <p class="text-muted">SKU: @Model.SKU</p>
+
+            <h2 class="fw-bold my-4">
+                KES @Model.Price.ToString("N2")
+            </h2>
+
+            <p>
+                <span class="badge @Model.AvailabilityClass">
+                    @Model.AvailabilityLabel
+                </span>
+            </p>
+
+            <p class="mt-4">
+                @Model.Description
+            </p>
+
+            @if (Model.Availability == LinkSupply.Domain.Enums.SupplierAvailabilityStatus.Available)
+            {
+                <p class="text-muted">
+                    Supplier availability has been confirmed.
+                    Contact us to proceed with an order.
+                </p>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Availability must be confirmed with the supplier
+                    before an order can proceed.
+                </p>
+            }
+
+            <div class="alert alert-light border">
+                Prices and availability are subject to confirmation
+                before order acceptance.
+            </div>
+        </div>
+    </div>
+</div>

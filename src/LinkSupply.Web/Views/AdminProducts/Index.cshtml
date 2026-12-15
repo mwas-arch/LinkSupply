@@ -1,0 +1,80 @@
+@model IEnumerable<LinkSupply.Domain.Entities.Product>
+@using LinkSupply.Domain.Enums
+
+@{
+    ViewData["Title"] = "Product Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Product Management</h1>
+        <p class="text-muted">Manage your store catalogue.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Add Product</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Supplier</th>
+                    <th>Availability</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" class="text-center py-4">
+                    No products have been added yet.
+                </td></tr>
+            }
+            else
+            {
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@product.Name</td>
+                        <td>@product.SKU</td>
+                        <td>@product.Category.Name</td>
+                        <td>KES @product.Price.ToString("N2")</td>
+                        <td>@(product.Supplier?.BusinessName ?? "Not assigned")</td>
+                        <td>
+                            @switch (product.SupplierAvailability)
+                            {
+                                case SupplierAvailabilityStatus.Available:
+                                    <span class="badge text-bg-success">Available</span>
+                                    break;
+                                case SupplierAvailabilityStatus.Unavailable:
+                                    <span class="badge text-bg-danger">Unavailable</span>
+                                    break;
+                                default:
+                                    <span class="badge text-bg-warning">Awaiting confirmation</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @(product.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@product.Id"
+                               class="btn btn-sm btn-outline-primary">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

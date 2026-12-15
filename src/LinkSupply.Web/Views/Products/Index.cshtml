@@ -1,0 +1,103 @@
+@model LinkSupply.Web.Models.Catalogue.ProductCatalogueViewModel
+
+@{
+    ViewData["Title"] = "Networking Products";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Networking Products</h1>
+        <p class="text-muted">
+            Routers, switches, networking cables and connectivity equipment.
+        </p>
+    </div>
+
+    <form method="get" asp-controller="Products" asp-action="Index"
+          class="row g-2 mb-4">
+        <div class="col-md-6">
+            <input type="search" name="search"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Search products or SKU..." />
+        </div>
+
+        <div class="col-md-4">
+            <select name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id"
+                            selected="@(Model.SelectedCategoryId == category.Id)">
+                        @category.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                Search
+            </button>
+        </div>
+    </form>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="alert alert-info">
+            No products were found. Please try another search.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl"
+                                 class="card-img-top"
+                                 alt="@product.Name"
+                                 style="height:190px; object-fit:contain; padding:12px;" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height:190px;">
+                                <span class="text-muted">Product image coming soon</span>
+                            </div>
+                        }
+
+                        <div class="card-body d-flex flex-column">
+                            <small class="text-muted">@product.CategoryName</small>
+
+                            <h5 class="card-title mt-1">@product.Name</h5>
+
+                            <small class="text-muted mb-2">
+                                SKU: @product.SKU
+                            </small>
+
+                            <h5 class="fw-bold mt-auto">
+                                KES @product.Price.ToString("N2")
+                            </h5>
+
+                            <div class="mb-3">
+                                <span class="badge @product.AvailabilityClass">
+                                    @product.AvailabilityLabel
+                                </span>
+                            </div>
+
+                            <a asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.Id"
+                               class="btn btn-outline-primary">
+                                View details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

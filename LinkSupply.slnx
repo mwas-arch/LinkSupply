@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LinkSupply.Application/LinkSupply.Application.csproj" />
+    <Project Path="src/LinkSupply.Domain/LinkSupply.Domain.csproj" />
+    <Project Path="src/LinkSupply.Infrastructure/LinkSupply.Infrastructure.csproj" />
+    <Project Path="src/LinkSupply.Web/LinkSupply.Web.csproj" />
+  </Folder>
+</Solution>

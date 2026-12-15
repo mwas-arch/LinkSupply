@@ -1,0 +1,29 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# IDE
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# User-specific configuration and secrets
+appsettings.Development.json
+secrets.json
+
+# Logs
+*.log
+
+# Local database and temporary files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+*.backup
