@@ -1,0 +1,17 @@
+@model LinkSupply.Web.Models.Admin.SupplierAdminViewModel
+
+@{
+    ViewData["Title"] = "Add Supplier";
+}
+
+<h1>Add Supplier</h1>
+<p class="text-muted">Enter the supplier's business and contact information.</p>
+
+<form asp-action="Create" method="post">
+    <partial name="_SupplierForm" model="Model" />
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Save Supplier</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

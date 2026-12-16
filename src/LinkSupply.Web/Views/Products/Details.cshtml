@@ -71,4 +71,65 @@
             </div>
         </div>
     </div>
+
+    <hr class="my-5" />
+
+    <div class="row">
+        <div class="col-lg-8">
+            <h3>Enquire about this product</h3>
+            <p class="text-muted">
+                Send us your requirements. We will confirm supplier availability
+                before accepting an order.
+            </p>
+
+            @if (TempData["EnquirySuccess"] != null)
+            {
+                <div class="alert alert-success">@TempData["EnquirySuccess"]</div>
+            }
+
+            @if (TempData["EnquiryError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["EnquiryError"]</div>
+            }
+
+            <form asp-controller="Products" asp-action="SubmitEnquiry" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ProductId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label" for="CustomerName">Your name</label>
+                    <input class="form-control" id="CustomerName"
+                           name="CustomerName" maxlength="200" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="Email">Email address</label>
+                    <input class="form-control" type="email" id="Email"
+                           name="Email" maxlength="256" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="PhoneNumber">Phone number</label>
+                    <input class="form-control" type="tel" id="PhoneNumber"
+                           name="PhoneNumber" maxlength="30" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="Quantity">Quantity required</label>
+                    <input class="form-control" type="number" id="Quantity"
+                           name="Quantity" min="1" max="10000" value="1" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="Message">Additional message</label>
+                    <textarea class="form-control" id="Message" name="Message"
+                              rows="4" maxlength="2000"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit enquiry
+                </button>
+            </form>
+        </div>
+    </div>
 </div>

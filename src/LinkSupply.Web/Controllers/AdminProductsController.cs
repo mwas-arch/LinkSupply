@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using LinkSupply.Domain.Entities;
 using LinkSupply.Domain.Enums;
 using LinkSupply.Infrastructure.Data;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LinkSupply.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class AdminProductsController : Controller
 {
     private readonly LinkSupplyDbContext _db;

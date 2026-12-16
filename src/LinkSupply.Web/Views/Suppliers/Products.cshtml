@@ -1,0 +1,130 @@
+@model LinkSupply.Web.Models.Admin.SupplierProductsViewModel
+
+@{
+    ViewData["Title"] = "Supplier Products";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>@Model.BusinessName</h1>
+        <p class="text-muted mb-0">Products assigned to this supplier.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Suppliers</a>
+</div>
+
+<div class="mb-3">
+    @if (Model.IsActive)
+    {
+        <span class="badge text-bg-success">Active supplier</span>
+    }
+    else
+    {
+        <span class="badge text-bg-secondary">Inactive supplier</span>
+    }
+
+    <span class="text-muted ms-2">
+        @Model.Products.Count product(s)
+    </span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Supplier availability</th>
+                    <th>Product status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Products.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        No products are currently assigned to this supplier.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td class="fw-semibold">@product.Name</td>
+                        <td>@product.SKU</td>
+                        <td>@product.CategoryName</td>
+                        <td>KES @product.Price.ToString("N2")</td>
+                        <td>
+                            @if (product.Availability == "Available")
+                            {
+                                <span class="badge text-bg-success">@product.Availability</span>
+                            }
+                            else if (product.Availability == "Currently unavailable")
+                            {
+                                <span class="badge text-bg-danger">@product.Availability</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">@product.Availability</span>
+                            }
+
+                           <div class="small text-muted mt-1">
+                               @if (product.LastCheckedAtUtc.HasValue)
+                               {
+                                   <span>Last confirmed:
+                                       @product.LastCheckedAtUtc.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                                   </span>
+                               }
+                               else
+                               {
+                                   <span>Not yet confirmed</span>
+                               }
+                           </div>
+                       </td>
+                        <td>
+                            @if (product.IsActive)
+                            {
+                                <span class="badge text-bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                           <form asp-action="UpdateAvailability" method="post"
+                                 class="d-flex flex-column gap-2">
+                               @Html.AntiForgeryToken()
+                               <input type="hidden" name="supplierId" value="@Model.SupplierId" />
+                               <input type="hidden" name="productId" value="@product.Id" />
+
+                               <select name="availability" class="form-select form-select-sm">
+                                   <option value="0" selected="@(product.AvailabilityStatus == LinkSupply.Domain.Enums.SupplierAvailabilityStatus.PendingConfirmation)">Awaiting confirmation</option>
+                                   <option value="1" selected="@(product.AvailabilityStatus == LinkSupply.Domain.Enums.SupplierAvailabilityStatus.Available)">Available</option>
+                                   <option value="2" selected="@(product.AvailabilityStatus == LinkSupply.Domain.Enums.SupplierAvailabilityStatus.Unavailable)">Currently unavailable</option>
+                               </select>
+
+                               <button type="submit" class="btn btn-sm btn-success">
+                                   Save availability
+                               </button>
+                           </form>
+
+                           <a asp-controller="AdminProducts"
+                              asp-action="Edit"
+                              asp-route-id="@product.Id"
+                              class="btn btn-sm btn-outline-primary mt-2">
+                               Edit product
+                           </a>
+                       </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

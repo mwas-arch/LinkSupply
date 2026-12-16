@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using LinkSupply.Domain.Entities;
 using LinkSupply.Infrastructure.Data;
 using LinkSupply.Web.Models.Catalogue;
@@ -8,6 +9,7 @@ using System.Text.RegularExpressions;
 
 namespace LinkSupply.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class CategoriesController : Controller
 {
     private readonly LinkSupplyDbContext _db;

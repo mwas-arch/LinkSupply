@@ -1,0 +1,84 @@
+@model List<LinkSupply.Web.Models.Admin.CustomerEnquiryAdminViewModel>
+@using LinkSupply.Domain.Enums
+
+@{
+    ViewData["Title"] = "Customer Enquiries";
+}
+
+<div class="container py-4">
+    <h1>Customer Enquiries</h1>
+    <p class="text-muted">Review customer requests and update their progress.</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-light border">
+            No customer enquiries have been submitted yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+                    <strong>Enquiry #@item.Id — @item.ProductName</strong>
+                    <span class="text-muted">
+                        @item.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                    </span>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p><strong>SKU:</strong> @item.ProductSKU</p>
+                            <p><strong>Customer:</strong> @item.CustomerName</p>
+                            <p><strong>Email:</strong> <a href="mailto:@item.Email">@item.Email</a></p>
+                            <p><strong>Phone:</strong> @item.PhoneNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Quantity:</strong> @item.Quantity</p>
+                            <p><strong>Message:</strong></p>
+                            <p class="text-muted">@item.Message</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <form asp-controller="Enquiries" asp-action="Update" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="New" selected="@(item.Status == CustomerEnquiryStatus.New)">New</option>
+                                    <option value="Contacted" selected="@(item.Status == CustomerEnquiryStatus.Contacted)">Contacted</option>
+                                    <option value="AwaitingSupplier" selected="@(item.Status == CustomerEnquiryStatus.AwaitingSupplier)">Awaiting Supplier</option>
+                                    <option value="Quoted" selected="@(item.Status == CustomerEnquiryStatus.Quoted)">Quoted</option>
+                                    <option value="Converted" selected="@(item.Status == CustomerEnquiryStatus.Converted)">Converted</option>
+                                    <option value="Closed" selected="@(item.Status == CustomerEnquiryStatus.Closed)">Closed</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label">Internal notes</label>
+                                <textarea class="form-control" name="internalNotes"
+                                          rows="2" maxlength="2000">@item.InternalNotes</textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3">
+                            Save changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</div>

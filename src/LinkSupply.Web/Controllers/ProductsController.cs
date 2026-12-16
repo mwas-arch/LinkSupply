@@ -102,4 +102,48 @@ public class ProductsController : Controller
 
         return View(product);
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitEnquiry(
+        CustomerEnquiryCreateViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["EnquiryError"] =
+                "Please check your details and try again.";
+            return RedirectToAction(nameof(Details), new { id = model.ProductId });
+        }
+
+        var product = await _db.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == model.ProductId && p.IsActive);
+
+        if (product == null)
+            return NotFound();
+
+        var enquiry = new CustomerEnquiry
+        {
+            ProductId = product.Id,
+            CustomerName = model.CustomerName.Trim(),
+            Email = model.Email.Trim(),
+            PhoneNumber = string.IsNullOrWhiteSpace(model.PhoneNumber)
+                ? null
+                : model.PhoneNumber.Trim(),
+            Quantity = model.Quantity,
+            Message = string.IsNullOrWhiteSpace(model.Message)
+                ? null
+                : model.Message.Trim(),
+            Status = CustomerEnquiryStatus.New,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        _db.CustomerEnquiries.Add(enquiry);
+        await _db.SaveChangesAsync();
+
+        TempData["EnquirySuccess"] =
+            "Your enquiry has been submitted. We will contact you after checking availability.";
+
+        return RedirectToAction(nameof(Details), new { id = product.Id });
+    }
 }
